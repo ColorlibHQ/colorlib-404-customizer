@@ -44,7 +44,7 @@ jobs:
       - name: Confirm nothing developer-only slipped in
         run: |
           cd deploy/colorlib-404-customizer
-          for unwanted in node_modules .github .wordpress-org Gruntfile.js package.json CLAUDE.md; do
+          for unwanted in node_modules tests .github .wordpress-org Gruntfile.js package.json CLAUDE.md; do
             if [ -e "$unwanted" ]; then
               echo "::error::$unwanted must not ship inside the plugin"
               exit 1
@@ -55,7 +55,8 @@ jobs:
 
       - name: Deploy to the plugin directory
         if: ${{ github.event_name == 'release' || !inputs.dry_run }}
-        uses: 10up/action-wordpress-plugin-deploy@stable
+        # Pinned: this step gets the SVN password, so it must not follow a moving branch.
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
