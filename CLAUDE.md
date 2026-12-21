@@ -32,7 +32,9 @@ depends on `^0.5.1`, which carries a high-severity advisory; npm's suggested fix
 `grunt-contrib-compress@1`, which pulls `iltorb`, a native module that no longer builds on current
 Node. Overriding forward keeps `npm audit` clean without that.
 
-There is no test suite in the repo. Verification is manual: activate the plugin in a WordPress install and open **Appearance → Customize → Colorlib 404 Customizer Settings**.
+`tests/regression.php` is a security regression test (not in the zip). Run it with
+`wp eval-file wp-content/plugins/colorlib-404-customizer/tests/regression.php` on a throwaway site; its
+`[fix]` checks fail on 1.1.2. Everything else is verified by hand: activate the plugin in a WordPress install and open **Appearance → Customize → Colorlib 404 Customizer Settings**.
 
 For logic changes, a stub-WordPress smoke test is worth rebuilding — define the ~50 WP functions the plugin calls, escalate `E_ALL` to exceptions, then load the plugin and render all 20 templates. That catches undefined-key regressions and asset-loading mistakes that linting cannot.
 
@@ -82,6 +84,8 @@ Adding `template_NN` means: one registry entry, plus `templates/template_NN/temp
 
 - **`cnfp_get_template()` is the only way to resolve a template slug.** The value is interpolated into an `include` path and into asset URLs; the function validates against the registry and falls back to `template_01`. `cnfp_sanitize_template()` wraps it as the setting's sanitize callback.
 - **Custom CSS and colours are sanitised twice** — on save and again on output — because stored values predate the current callbacks. `cnfp_sanitize_css()` strips tags and `<` so nothing can close the `<style>` element — it must **not** strip `>`, which is the child combinator; `cnfp_sanitize_color()` matches a strict pattern rather than using `sanitize_hex_color()`, which lives in the Customizer class file and is not reliably loaded on the front end.
+- **The Custom CSS setting needs `edit_css`**, like core's Additional CSS; everything else needs `edit_theme_options`. On multisite only super admins have `edit_css`.
+- **The three rich-text settings need `'sanitize_js_callback' => 'cnfp_html_for_js'`.** Core's `WP_Customize_Setting::js_value()` runs `html_entity_decode()` on every string, so without it text stored as `&lt;b&gt;` turned into a real tag in the editor and in the preview (`innerHTML`). Give any new setting that holds HTML the same callback.
 - Background repeat/size are re-validated against `cnfp_background_choices()` at output time.
 
 ### Live-preview contract
