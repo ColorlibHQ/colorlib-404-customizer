@@ -34,7 +34,8 @@ module.exports = function ( grunt ) {
 						src: [
 							'**/*.php',
 							'!node_modules/**',
-							'!build/**'
+							'!build/**',
+							'!tests/**'
 						],
 						expand: true
 					}
@@ -47,7 +48,7 @@ module.exports = function ( grunt ) {
 				options: {
 					cwd: '',
 					domainPath: 'languages/',
-					exclude: [ 'build/.*', 'node_modules/.*' ],
+					exclude: [ 'build/.*', 'node_modules/.*', 'tests/.*' ],
 					include: [],
 					mainFile: 'colorlib-404-customizer.php',
 					potComments: '',
@@ -109,6 +110,7 @@ module.exports = function ( grunt ) {
 					'!CLAUDE.md',
 					'!.claude/**',
 					'!.github/**',
+					'!tests/**',
 					// Listing images live in the SVN /assets/ directory, not in the plugin.
 					'!.wordpress-org/**',
 					'!phpcs.ruleset.xml',
