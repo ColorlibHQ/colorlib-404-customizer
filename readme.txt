@@ -4,7 +4,7 @@ Tags: 404 page, error page, 404 error, custom 404, page not found
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -136,6 +136,9 @@ Deleting the plugin removes its settings so nothing is left behind in your datab
 
 == Upgrade Notice ==
 
+= 1.1.3 =
+Security hardening. Custom CSS now needs the same permission as the Additional CSS box in WordPress, and text you typed that looks like HTML stays text in the editor.
+
 = 1.1.2 =
 Compatibility release for WordPress 7.2 and PHP 8.6. No functional changes.
 
@@ -146,6 +149,12 @@ Live preview now updates in place instead of reloading. Fixes the rich-text edit
 Significant performance and security release. The plugin no longer loads its stylesheet, fonts and jQuery on every page of your site — only on 404s. Font Awesome has been replaced with inline SVG icons, removing about 1 MB of files. Requires WordPress 6.0 and PHP 7.4.
 
 == Changelog ==
+
+= 1.1.3 - 21.12.2026 =
+
+Security:
+* Changing the plugin's Custom CSS now needs the same permission as WordPress's own Additional CSS. On most sites nothing changes. On a multisite network only super admins can edit it, and on sites that set `DISALLOW_UNFILTERED_HTML` nobody can. CSS that is already saved stays on the page.
+* Heading, message and button text that contains something like `&lt;b&gt;` came back as real HTML when the Customizer was opened again. It now stays text.
 
 = 1.1.2 - 26.11.2026 =
 

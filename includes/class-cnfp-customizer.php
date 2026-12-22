@@ -137,7 +137,12 @@ class CNFP_Customizer {
 		);
 
 		/* Custom CSS. */
-		$this->add_setting( $wp_customize, 'colorlib_404_customizer_custom_css_control', 'cnfp_sanitize_css' );
+		$this->add_setting(
+			$wp_customize,
+			'colorlib_404_customizer_custom_css_control',
+			'cnfp_sanitize_css',
+			array( 'capability' => 'edit_css' ) // The same capability core asks for on its own Additional CSS.
+		);
 		$wp_customize->add_control(
 			new WP_Customize_Code_Editor_Control(
 				$wp_customize,
@@ -275,7 +280,15 @@ class CNFP_Customizer {
 		);
 
 		foreach ( $editors as $key => $editor ) {
-			$this->add_setting( $wp_customize, $key, 'cnfp_sanitize_html', 'postMessage' );
+			$this->add_setting(
+				$wp_customize,
+				$key,
+				'cnfp_sanitize_html',
+				array(
+					'transport'            => 'postMessage',
+					'sanitize_js_callback' => 'cnfp_html_for_js',
+				)
+			);
 
 			$args = array(
 				'label'    => $editor['label'],
@@ -361,20 +374,23 @@ class CNFP_Customizer {
 	 * @param WP_Customize_Manager $wp_customize Customizer manager.
 	 * @param string               $key          Bare option key.
 	 * @param string               $sanitizer    Sanitize callback name.
-	 * @param string               $transport    Setting transport.
+	 * @param array                $args         Optional. Setting arguments that differ from the ones below.
 	 * @return void
 	 */
-	private function add_setting( $wp_customize, $key, $sanitizer, $transport = 'refresh' ) {
+	private function add_setting( $wp_customize, $key, $sanitizer, $args = array() ) {
 		$defaults = cnfp_default_options();
 
 		$wp_customize->add_setting(
 			$this->id( $key ),
-			array(
-				'type'              => 'option',
-				'capability'        => 'edit_theme_options',
-				'default'           => isset( $defaults[ $key ] ) ? $defaults[ $key ] : '',
-				'sanitize_callback' => $sanitizer,
-				'transport'         => $transport,
+			array_merge(
+				array(
+					'type'              => 'option',
+					'capability'        => 'edit_theme_options',
+					'default'           => isset( $defaults[ $key ] ) ? $defaults[ $key ] : '',
+					'sanitize_callback' => $sanitizer,
+					'transport'         => 'refresh',
+				),
+				$args
 			)
 		);
 	}
@@ -498,6 +514,21 @@ function cnfp_sanitize_checkbox( $input ) {
  */
 function cnfp_sanitize_html( $input ) {
 	return wp_kses_post( force_balance_tags( (string) $input ) );
+}
+
+/**
+ * Hand saved rich text to the Customizer exactly as it is stored.
+ *
+ * `WP_Customize_Setting::js_value()` runs html_entity_decode() on every string.
+ * For a value that is HTML this is wrong: text saved as `&lt;b&gt;` arrives as a
+ * real tag, in the editor and in the preview, after the sanitizer has already
+ * seen it as text. Encoding it once more here cancels that decoding out.
+ *
+ * @param mixed $value Stored value.
+ * @return string
+ */
+function cnfp_html_for_js( $value ) {
+	return htmlspecialchars( (string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 }
 
 /**
